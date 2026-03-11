@@ -5,6 +5,7 @@ import { PrismaClient } from './generated/prisma/client/client.ts';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pkg from 'pg';
 const { Pool } = pkg;
+import sendResponse from './jutils/sendResponse.js';
 
 dotenv.config();
 
@@ -22,7 +23,7 @@ const prisma = new PrismaClient({ adapter });
 
 // Routes
 app.get('/', (req, res) => {
-    res.send('LearnovaAI Backend is running with Prisma 7!');
+    sendResponse(res, 200, 'LearnovaAI Backend is running....');
 });
 
 // Test route for database
@@ -30,10 +31,10 @@ app.get('/db-test', async (req, res) => {
     try {
         // Attempt to connect and check database
         await prisma.$connect();
-        res.json({ status: "Database connection successful!" });
+        sendResponse(res, 200, "Database connection successful!");
     } catch (error) {
         console.error("Database connection error:", error);
-        res.status(500).json({ error: "Database connection failed", message: error.message });
+        sendResponse(res, 500, "Database connection failed", { error: error.message });
     }
 });
 

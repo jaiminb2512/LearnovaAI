@@ -1,14 +1,9 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import { PrismaClient } from './generated/prisma/client/client.ts';
-import { PrismaPg } from '@prisma/adapter-pg';
-import pkg from 'pg';
-const { Pool } = pkg;
+import prisma from './db.js';
 import sendResponse from './jutils/sendResponse.js';
 import authRoutes from './routes/authRoutes.js';
-
-dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -17,10 +12,6 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Prisma Client Initialization (Prisma 7 requires an adapter for Node.js)
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const adapter = new PrismaPg(pool);
-const prisma = new PrismaClient({ adapter });
 
 // Routes
 app.use('/api/auth', authRoutes);

@@ -9,10 +9,16 @@ import {
   Avatar,
   CssBaseline,
   Grid,
-  Link
+  Link,
+  Alert,
+  InputAdornment,
+  IconButton
 } from '@mui/material';
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import authService from '../services/authService';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -21,6 +27,9 @@ const Register = () => {
     email: '',
     password: '',
   });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -30,11 +39,26 @@ const Register = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Dummy registration logic
-    console.log('Registering with:', formData);
-    navigate('/login');
+    setError('');
+    setLoading(true);
+
+    const userData = {
+      email: formData.email,
+      password: formData.password,
+      name: `${formData.firstName} ${formData.lastName}`.trim()
+    };
+
+    try {
+      await authService.register(userData);
+      navigate('/');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      console.error('Registration error:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,6 +79,13 @@ const Register = () => {
           <Typography component="h1" variant="h5">
             Sign up
           </Typography>
+
+          {error && (
+            <Alert severity="error" sx={{ width: '100%', mt: 2 }}>
+              {error}
+            </Alert>
+          )}
+
           <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 3 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
@@ -68,6 +99,7 @@ const Register = () => {
                   autoFocus
                   value={formData.firstName}
                   onChange={handleChange}
+                  disabled={loading}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -80,6 +112,7 @@ const Register = () => {
                   autoComplete="family-name"
                   value={formData.lastName}
                   onChange={handleChange}
+                  disabled={loading}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -92,6 +125,7 @@ const Register = () => {
                   autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
+                  disabled={loading}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -100,11 +134,25 @@ const Register = () => {
                   fullWidth
                   name="password"
                   label="Password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   id="password"
                   autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
+                  disabled={loading}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label="toggle password visibility"
+                          onClick={() => setShowPassword(!showPassword)}
+                          edge="end"
+                        >
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </Grid>
             </Grid>
@@ -113,8 +161,9 @@ const Register = () => {
               fullWidth
               variant="contained"
               sx={{ mt: 3, mb: 2 }}
+              disabled={loading}
             >
-              Sign Up
+              {loading ? 'Registering...' : 'Sign Up'}
             </Button>
             <Grid container justifyContent="flex-end">
               <Grid item>

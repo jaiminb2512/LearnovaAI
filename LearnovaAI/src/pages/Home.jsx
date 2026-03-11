@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Box, 
   Typography, 
@@ -10,17 +10,32 @@ import {
   Grid,
   Card,
   CardContent,
-  CardActions
+  CardActions,
+  Avatar
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useNavigate } from 'react-router-dom';
+import authService from '../services/authService';
 
 const Home = () => {
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const currentUser = authService.getCurrentUser();
+    if (!currentUser) {
+      navigate('/login');
+    } else {
+      setUser(currentUser);
+    }
+  }, [navigate]);
 
   const handleLogout = () => {
+    authService.logout();
     navigate('/login');
   };
+
+  if (!user) return null;
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -38,13 +53,18 @@ const Home = () => {
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
             LearnovaAI
           </Typography>
-          <Button color="inherit" onClick={handleLogout}>Logout</Button>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Typography variant="body1" sx={{ mr: 2 }}>
+              Welcome, {user.name || user.email}
+            </Typography>
+            <Button color="inherit" onClick={handleLogout}>Logout</Button>
+          </Box>
         </Toolbar>
       </AppBar>
 
       <Container sx={{ mt: 4 }}>
         <Typography variant="h3" component="h1" gutterBottom align="center">
-          Welcome to LearnovaAI
+          Dashboard
         </Typography>
         <Typography variant="h6" component="p" align="center" color="textSecondary" paragraph>
           Your intelligent learning companion. Explore our features and start your journey today!
@@ -56,14 +76,14 @@ const Home = () => {
               <Card>
                 <CardContent>
                   <Typography gutterBottom variant="h5" component="h2">
-                    Feature {card}
+                    Learning Track {card}
                   </Typography>
                   <Typography>
-                    This is a dummy feature description for the LearnovaAI platform.
+                    Explore personalized content and AI-driven recommendations for your learning path.
                   </Typography>
                 </CardContent>
                 <CardActions>
-                  <Button size="small">View Details</Button>
+                  <Button size="small">Continue</Button>
                 </CardActions>
               </Card>
             </Grid>

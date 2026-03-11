@@ -6,6 +6,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import pkg from 'pg';
 const { Pool } = pkg;
 import sendResponse from './jutils/sendResponse.js';
+import authRoutes from './routes/authRoutes.js';
 
 dotenv.config();
 
@@ -22,6 +23,8 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 // Routes
+app.use('/api/auth', authRoutes);
+
 app.get('/', (req, res) => {
     sendResponse(res, 200, 'LearnovaAI Backend is running....');
 });
@@ -39,6 +42,19 @@ app.get('/db-test', async (req, res) => {
 });
 
 
-app.listen(port, () => {
-    console.log(`Server is running on port: ${port}`);
-});
+// Database connection and Server Start
+const startServer = async () => {
+    try {
+        await prisma.$connect();
+        console.log('✅ Database connected successfully');
+        app.listen(port, () => {
+            console.log(`🚀 Server is running on port: ${port}`);
+            console.log(`🌐 http://localhost:${port}`);
+        });
+    } catch (error) {
+        console.error('❌ Database connection failed:', error);
+        process.exit(1);
+    }
+};
+
+startServer();
